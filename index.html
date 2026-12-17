@@ -13166,14 +13166,16 @@ function errDlg(title,msg,retry){
  else $('#eBk').onclick=toTitle}
 window.errDlg=errDlg;
 let last=0;
-const onErr=m=>{m=String(m||'');if(/ResizeObserver|Script error/i.test(m))return;const n=Date.now();if(n-last<4000)return;last=n;
+const noise=t=>/__firefox__|window\.ethereum|selectedAddress|webkit\.messageHandlers|Script error|ResizeObserver|chrome-extension:|safari-extension:|moz-extension:/i.test(String(t||''));
+const foreign=f=>!!f&&!/^(about:srcdoc|blob:)/.test(f)&&f.indexOf(location.origin==='null'?'file:':location.origin)!==0;
+const onErr=m=>{m=String(m||'');if(noise(m))return;const n=Date.now();if(n-last<4000)return;last=n;
  try{if($('#ov').classList.contains('on')){toast('エラーが発生しました');return}
  ov('<div class="rt">エラーが発生しました</div><div class="shh">ゲームに戻れます。直らない場合はタイトルへ戻ってください。</div><button class="gold" id="eGo">ゲームに戻る</button><button class="tx" id="eTt2">対戦を終了してタイトルへ</button>');
  $('#eGo').onclick=()=>{ovx();try{if(G&&!G.dead)render(1)}catch(e){}};
  $('#eTt2').onclick=()=>{try{G&&(G.dead=1)}catch(e){}try{NETLEAVE()}catch(e){}ovx();go('title')}}catch(e){}};
-const info=t=>{if(/ResizeObserver/i.test(t))return;let d=document.getElementById('errinfo');if(!d){d=document.createElement('div');d.id='errinfo';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;max-height:40vh;overflow:auto;background:#300;color:#fff;font:12px/1.5 monospace;padding:8px;white-space:pre-wrap;user-select:text';d.onclick=()=>d.remove();document.body.append(d)}d.textContent+=t+'\n'};
-window.addEventListener('error',e=>{info(e.message+' (行 '+e.lineno+':'+e.colno+')');onErr(e.message)});
-window.addEventListener('unhandledrejection',e=>{const r=e.reason;info(String(r&&r.stack||r&&r.type||r));onErr(r&&r.message||r)});
+const info=t=>{if(noise(t))return;let d=document.getElementById('errinfo');if(!d){d=document.createElement('div');d.id='errinfo';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;max-height:40vh;overflow:auto;background:#300;color:#fff;font:12px/1.5 monospace;padding:8px;white-space:pre-wrap;user-select:text';d.onclick=()=>d.remove();document.body.append(d)}d.textContent+=t+'\n'};
+window.addEventListener('error',e=>{if(noise(e.message)||foreign(e.filename))return;info(e.message+' (行 '+e.lineno+':'+e.colno+')');onErr(e.message)});
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(noise(r&&(r.stack||r.message)||r))return;info(String(r&&r.stack||r&&r.type||r));onErr(r&&r.message||r)});
 const ce=console.error;console.error=(...x)=>{info(x.map(v=>String(v&&v.stack||v)).join(' '));ce.apply(console,x)};
 })();
 </script><script>
